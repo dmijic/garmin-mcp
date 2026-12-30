@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .private
+pidfile=.private/worker-state
+running(){
+ test -f "$pidfile" || return 1
+ pid=$(node -e 'const p=JSON.parse(require("fs").readFileSync(".private/worker-state")).pid;if(Number.isInteger(p)&&p>1)console.log(p)')
+ test -n "$pid" && ps -p "$pid" -o command= | grep -Fq "node $PWD/scripts/connect.mjs"
+}
+case "${1:-status}" in
+ start|resume)
+ if running; then cat "$pidfile"; exit; fi
+ if [ ! -x .private/worker-key ] || [ scripts/worker-key.swift -nt .private/worker-key ]; then
+   /usr/bin/swiftc scripts/worker-key.swift -o .private/worker-key
+ fi
+ if ! test -x .private/node; then
+   echo "Link a trusted Node 24 binary at .private/node first" >&2
+   exit 1
+ fi
+ exec "$PWD/.private/worker-key"
+ ;;
+ stop)
+ if running; then kill -TERM "$pid"; else echo offline; fi;;
+ status)
+ if running; then cat "$pidfile"; echo; else echo offline; fi;;
+ block)
+ printf no >.private/enable-write
+ ssh -o BatchMode=yes hostinger 'umask 077; cd ~/.garmin-workout-mcp && printf no >enable-write'
+ ;;
+ *) exit 2;;
+esac

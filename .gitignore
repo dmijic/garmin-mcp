@@ -1,0 +1,17 @@
+.private/
+.env*
+!.env.example
+vendor/
+node_modules/
+releases/
+*.log
+.DS_Store
+dist/
+.codex-attachments/
+*.sqlite*
+*.har
+*.fit
+*.zip
+*.pem
+*.key
+.env

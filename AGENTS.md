@@ -1,0 +1,5 @@
+# Garmin Workout MCP
+
+Start by checking the working directory, Git state and runtime. Reuse this checkout. Keep the installation single-owner. Only the official Garmin Personal API may receive its key. Never print secrets, OAuth parameters, raw activity data, device identifiers or browser profiles. Keep private state outside Git, build archives and web roots.
+
+Run the checks in [Development](docs/DEVELOPMENT.md). Keep writes disabled. The browser adapter is experimental and needs a supervised inspection of authenticated controls. Never infer delivery from acceptance. Preserve ambiguous attempts and reconcile them before continuing. Review security independently before enabling any external change.
