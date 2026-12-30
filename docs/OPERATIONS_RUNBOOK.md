@@ -43,3 +43,26 @@ In Plugins, add a custom MCP with the full HTTPS /mcp endpoint. Choose OAuth, us
 After restart use resume. There is no daemon, inbound worker port or public tunnel. Login and MFA are performed by the owner. The current build stops at unbound after login until a supervised bootstrap verifies the controls. Avoid creating a second copy if a save was attempted.
 
 Keep a private copy of config.json and the matching administrator script, plus the previous verified release ZIP. Keep API credentials in Keychain. Preserve the live SQLite database and local attempt markers during code rollback. Do not restore stale OAuth or job state. If necessary disable the installation, deploy the previous reviewed ZIP to the same website, verify its storage compatibility, restore read-only routing, pair again and run the probe. Leave it disabled if results are uncertain. A service rollback does not revert Garmin data.
+
+## 0.2.0 read-only upgrade
+
+1. Confirm the current release and hash. Record counts of active grants and pending jobs without logging their payloads. Back up config.json, authorize.mjs, enable-write and worker.sha256 to a private 0700 directory under the private home. Use Node SQLite backup on a live database and check integrity on the copy. Keep the key separately in the existing credential store. Retain the previous verified ZIP.
+2. Run the development checks. Inspect the 19 source entries. Use only this application's existing Node 24 build. Preserve the private home, issuer, audience, owner, OAuth client IDs, redirect URIs, database and both write flags.
+3. Older grants can use only the five legacy tools. Prefer a new approval for expanded reads. An explicitly authorized in-place upgrade can mark only the verified owner's single active read-only ChatGPT family with readVersion 2 in a transaction. Verify issuer, audience, subject, redirect URI, scope and exactly one active family first. Never broaden another grant, extend expiry or restore a consumed token. Refresh the existing ChatGPT tool list. Do not duplicate the connector.
+4. Verify HTTPS, /healthz, both discovery documents, the unauthenticated challenge, authenticated initialization, the tool list, legacy tools, real reads, the worker state and a second check after restart. Check adjacent applications independently. Match the private read_audit client, UTC millisecond start, tool, mode and status with the completed response. Audit rows age out after 24 hours on a subsequent read. The server alone cannot distinguish a scheduled task from an interactive ChatGPT call.
+5. On regression redeploy the previous reviewed ZIP to the same application, preserve live SQLite and private files, recheck discovery and the previous tool count with that release's probe. The additional audit table is additive. Do not replay old snapshots, jobs or credentials. Refresh the existing ChatGPT tools again. Restore configuration from backup only when verified damaged. Investigate any database recovery offline to prevent reactivating old grants.
+
+### Optional private settings
+
+A private read-settings.json beside config.json can override the following defaults. Validate before restart. Do not add credentials. Leave existing installations at defaults unless there is an operational reason to change them.
+
+| Key | Default | Bounds |
+|---|---:|---|
+| live_s | 90 | 5–600 |
+| history_s | 900 | 60–86400 |
+| fit_s | 1800 | 60–86400 |
+| stale_minutes | 30 | 5–120 |
+| recent_minutes | 60 | 10–180 |
+| break_minutes | 60 | 30–120 |
+
+There is no persistent health cache. Restart clears cached responses and step history. Identical pending calls share one fetch. Cache keys are credential-specific. Limits per process are 128 entries, 12 MiB of serialized data, 1 MiB per cached response, three simultaneous operations and 20 queued. FIT caches only normalized fields. History may lag manual edits until expiry. No raw file is written. Limits are 3 MiB JSON, 8 MiB FIT or single FIT ZIP, 65,000 messages, 5 seconds in an isolated decoder, 8.5 seconds per HTTP request, 16 upstream calls and 21 seconds per extended read. The structured response cap is 45 KiB before the MCP text copy. On 429 honor Retry-After or wait one minute. Transient errors have one retry with jitter. Access denial does not trigger a retry loop.

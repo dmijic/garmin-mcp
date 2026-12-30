@@ -2,6 +2,12 @@
 
 A single-owner Streamable HTTP MCP for personal, non-commercial Garmin data. Node.js 24 serves a private OAuth client over HTTPS. The read path runs on the server while the Mac is asleep.
 
+## Version 0.2.0
+
+Ten additional read-only tools cover daily summaries, wellness, recorded activities and attached workouts, strength sets, exercise progress, training statistics and morning, hourly and evening context. See the [tool reference](docs/MCP_TOOLS.md), [Personal API matrix](docs/GARMIN_API_COVERAGE.md), [data model](docs/DATA_MODEL.md) and [Croatian guide](docs/USER_GUIDE.md).
+
+## Compatible original tools
+
 | Tool | Current behavior |
 | --- | --- |
 | `get_status` | Fresh random proof, UTC time, last successful read and worker state |

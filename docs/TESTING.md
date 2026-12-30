@@ -1,7 +1,13 @@
 # Verification
 
-Run `npm test` for six synthetic suites. They cover discovery, PKCE failure, resource and origin checks, refresh replay, revocation, strict inputs, owner pairing, scope separation, fixture rollback, locking, competing claims, offline and expired jobs, unknown dispatch, nested sets, kg/lb validation and emergency shutdown. The worker tests exercise the guard and queue. They do not establish that the current Garmin DOM matches the experimental controls.
+Run `npm test` for 18 synthetic tests. They cover discovery, PKCE failure, resource and origin checks, refresh replay, revocation, strict inputs, owner pairing, scope separation, fixture rollback, locking, competing claims, offline and expired jobs, unknown dispatch, nested sets, kg/lb validation and emergency shutdown. The worker tests exercise the guard and queue. They do not establish that the current Garmin DOM matches the experimental controls.
 
-Run `node scripts/probe.mjs` only with your own configured server. It validates OAuth, initialization, five read tools, proof correlation, the workout gate, preview, presence of recorded metrics and revocation. Full activity payloads and OAuth credentials must never be logged.
+Run `node scripts/probe.mjs` only with your own configured server. It validates OAuth, initialization, 15 read tools, proof correlation, the workout gate, preview, presence of recorded metrics and revocation. Full activity payloads and OAuth credentials must never be logged.
 
 A private test installation has completed an authenticated read, ChatGPT status and preview, and a delayed Dot status call with a distinct audit proof. Actual A and B saves, watch dispatch, duplicate checks and physical verification remain untested. No public fixtures contain personal data.
+
+## Read upgrade
+
+The read tests cover 28 route contracts including two excluded routes, synthetic wellness shapes, identity and scope rejection, revoked and expired credentials, legacy visibility, request budgets, overlong pages, cache coalescing, rate limits, transient errors, DST, overnight sleep, corrupted FIT and ZIP, isolated decoding, ambiguous exercises, repeated steps, incomplete sets, bodyweight, progress and coaching. Use only synthetic fixtures in Git.
+
+For live verification record daily summary, steps, sleep, recovery, 30 and 90 day pages, latest strength and a known historical recording. Compare the original FIT with the activity summary and embedded workout. Count unmapped sets on several sessions. Exercise each mode and measure repeat calls. Verify all 15 tools with the worker offline. Preserve only minimized evidence outside the checkout. Check other sites separately after deployment. Confirm actual ChatGPT calls and scheduled Dot executions with private audit times. A local probe proves neither channel.

@@ -1,5 +1,11 @@
 # Acceptance criteria
 
+## Version 0.2.0 reads
+
+Use only the official Personal API. Implement every applicable read in the [coverage matrix](GARMIN_API_COVERAGE.md). Keep sensitive unrelated categories out of summaries. Require accurate record provenance and stable exercise identity, bounded paging and explicit source age. Calculate loads only from recorded values and compare historical targets only with evidence. Continue serving the original tools without a worker. Preserve the existing queue, settings and write gates.
+
+## Separate experimental workflow
+
 One synthetic Strength workout uses a short, collision-checked name, one immutable ID and one verified compatible watch. Never modify real training history, calendars, firmware or existing workouts.
 
 | Version | Exercise | Sets × reps | Load | Rest between sets |
@@ -15,4 +21,4 @@ Only B may replace A. Require an authenticated reload of A, a privately stored s
 | [Training API](https://developer.garmin.com/gc-developer-program/enterprise/training-api/) | Business access and calendar publishing are outside this test | Device sync through Connect does not prove library delivery |
 | [Connect UI](https://support.garmin.com/en-US/?faq=wZ52AaLbLG2GC1Lxu2l4k7) | Inspect live controls under the owner's session before any UI mutation | Validate device identity, any Express or mobile step, and physical receipt |
 
-A scheduled test may call only get_status. Compare its proof and timestamp against the independent server audit. Do not start recurring reminders.
+A separately authorized one-time Dot test may call get_daily_coaching_context in hourly mode once. Only report status, timestamp, freshness and reason codes. Match the timestamp, client, mode and tool against the private audit. Never infer a scheduled call from an interactive probe. Do not modify recurring reminders.
