@@ -45,8 +45,44 @@ test("OAuth with PKCE, metadata, read-only MCP, rotation and revocation", async 
   assert.ok(await rpc("initialize", init));
   await rpc("notifications/initialized");
   const list = await rpc("tools/list");
-  assert.equal(list.tools.length, 5);
+  assert.equal(list.tools.length, 15);
   assert.ok(list.tools.every((t) => t.annotations.readOnlyHint && t.inputSchema.type === "object"));
+  for (const name of [
+    "get_status",
+    "get_training_summary",
+    "get_workout",
+    "preview_workout_change",
+    "get_job_status",
+  ])
+    assert.ok(list.tools.some((t) => t.name === name));
+  assert.equal(list.tools.filter((t) => t.outputSchema).length, 10);
+  const daily = await rpc("tools/call", { name: "get_daily_summary", arguments: {} });
+  assert.equal(daily.structuredContent.data.error, "garmin_not_configured");
+  assert.equal(
+    (await rpc("tools/call", { name: "get_strength_workout", arguments: { activity_id: -1 } })).isError,
+    true,
+  );
+  const client = db.client("workout-local");
+  for (const [claim, until, code] of [
+    [{ scope: [] }, 60000, 403],
+    [{ subject: "other" }, 60000, 401],
+    [{ audience: "bad" }, 60000, 401],
+    [{ issuer: "bad" }, 60000, 401],
+    [{}, -1, 401],
+  ]) {
+    const key = random();
+    await db.put("access", key, client.id, Date.now() + until, {
+      ...db.claims(client, ["training.read"]),
+      ...claim,
+    });
+    await assert.rejects(rpc("tools/list", {}, key), new RegExp(String(code)));
+  }
+  const legacy = random();
+  await db.put("access", legacy, client.id, Date.now() + 60000, {
+    ...db.claims(client, ["training.read"]),
+    readVersion: 1,
+  });
+  assert.equal((await rpc("tools/list", {}, legacy)).tools.length, 5);
   const status = async () =>
     (await rpc("tools/call", { name: "get_status", arguments: {} })).structuredContent;
   assert.notEqual((await status()).proof, (await status()).proof);
@@ -58,7 +94,7 @@ test("OAuth with PKCE, metadata, read-only MCP, rotation and revocation", async 
   const refresh = () => exchange({ grant_type: "refresh_token", refresh_token: token.refresh_token });
   const next = await refresh();
   await assert.rejects(rpc("tools/list"), /401/);
-  await rpc("tools/list", {}, next.access_token);
+  assert.equal((await rpc("tools/list", {}, next.access_token)).tools.length, 15);
   await assert.rejects(refresh(), /400/);
   await assert.rejects(rpc("tools/list", {}, next.access_token), /401/);
   const fresh = await login();
@@ -256,6 +292,6 @@ test("read and write scopes, emergency shutdown, restoration and unauthorised wo
     ["apply_workout_change", "send_to_device"],
   );
   writeFileSync(flag, "no");
-  assert.equal((await rpc("tools/list")).tools.length, 5);
+  assert.equal((await rpc("tools/list")).tools.length, 15);
   await revoke();
 });

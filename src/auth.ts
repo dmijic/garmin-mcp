@@ -56,7 +56,7 @@ export class State {
       return null;
     return {
       client,
-      user: { id: owner, family: r.partner, until: Number(r.expires) },
+      user: { id: owner, family: r.partner, until: Number(r.expires), readVersion: data.readVersion },
       scope: data.scope as string[],
       expires: new Date(Number(r.expires)),
       data,
@@ -99,6 +99,7 @@ export class State {
       audience: resource,
       subject: owner,
       scope: requested,
+      readVersion: 2,
       redirect: this.client(client.id)?.redirectUris[0],
     };
   }
@@ -140,7 +141,10 @@ export class State {
           throw Error();
         const a = hash(t.accessToken),
           b = hash(t.refreshToken),
-          data = JSON.stringify(this.claims(client, t.scope));
+          data = JSON.stringify({
+            ...this.claims(client, t.scope),
+            readVersion: user.readVersion === 2 ? 2 : 1,
+          });
         const family = user.family ?? randomBytes(32).toString("hex");
         const until = user.family ? user.until : t.refreshTokenExpiresAt.getTime();
 
@@ -293,7 +297,7 @@ export function oauth(app: Express, db: State) {
       .set("Referrer-Policy", "strict-origin")
       .type("html")
       .send(
-        `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Garmin Workout</title><main><h1>Garmin Workout</h1><p>Klijent ${client.id} traži pristup sažetku aktivnosti${q.scope.includes(write) ? " i promjeni testnog treninga" : ""}.</p><form method="post" action="/approve"><input type="hidden" name="nonce" value="${nonce}">${pair ? `<p>Zahtjev za uparivanje <strong>${pair}</strong></p><p>Potvrdi identifikator putem SSH-a u sljedećih pet minuta. Zatim odobri pristup samo ako si otvorio ovaj zahtjev u ChatGPT-u.</p>` : '<label>Jednokratni kod vlasnika <input name="key" type="password" required autocomplete="off"></label>'} <button>Odobri pristup</button></form></main></html>`,
+        `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Garmin Workout</title><main><h1>Garmin Workout</h1><p>Klijent ${client.id} traži čitanje aktivnosti, serija i povijesti treninga, sna, pulsa, HRV-a, stresa, Body Batteryja, kisika, kondicije, težine, prehrane, hidratacije i odabranih postavki${q.scope.includes(write) ? " i promjeni testnog treninga" : ""}.</p><form method="post" action="/approve"><input type="hidden" name="nonce" value="${nonce}">${pair ? `<p>Zahtjev za uparivanje <strong>${pair}</strong></p><p>Potvrdi identifikator putem SSH-a u sljedećih pet minuta. Zatim odobri pristup samo ako si otvorio ovaj zahtjev u ChatGPT-u.</p>` : '<label>Jednokratni kod vlasnika <input name="key" type="password" required autocomplete="off"></label>'} <button>Odobri pristup</button></form></main></html>`,
       );
   });
   const limits = {
@@ -318,7 +322,7 @@ export function oauth(app: Express, db: State) {
         return invalid(res);
       const k = cookie + input.data.nonce;
       const record = await db.load("form", k);
-      if (!record || !(await db.consume("form", k))) return invalid(res);
+      if (record?.data.readVersion !== 2 || !(await db.consume("form", k))) return invalid(res);
       const q = record.data.q;
       const ownerKey = record.data.pair ? `pair:${hash(k)}` : input.data.key;
       if (!ownerKey) return res.sendStatus(403);

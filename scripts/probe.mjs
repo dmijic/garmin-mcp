@@ -129,8 +129,18 @@ async function probe() {
     await rpc("notifications/initialized");
     const list = await rpc("tools/list");
     if (
+      list.tools.length !== 15 ||
       list.tools
         .map((t) => t.name)
+        .filter((n) =>
+          [
+            "get_job_status",
+            "get_status",
+            "get_training_summary",
+            "get_workout",
+            "preview_workout_change",
+          ].includes(n),
+        )
         .sort()
         .join() !== "get_job_status,get_status,get_training_summary,get_workout,preview_workout_change" ||
       list.tools.some((t) => !t.annotations.readOnlyHint)
