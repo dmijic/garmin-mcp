@@ -1,5 +1,7 @@
 # Architecture
 
+Repository and package name changes do not migrate runtime identities. Keep the MCP server identity, Garmin Workout connector, OAuth registrations, private home, Keychain entries and isolated Chrome data directory stable across local moves.
+
 ChatGPT or a local client uses HTTPS and OAuth authorization code with S256 PKCE. The issuer is the configured HTTPS origin. The audience is the full MCP resource ending in /mcp. The protected resource advertises RFC 9728 metadata. A fixed callback, state, host and origin checks, owner approval, body limits and per-process rate limits constrain access. Public health returns only service status.
 
 The OAuth library handles code exchange. The server stores hashed credentials in a private SQLite database. Access lasts ten minutes. Refresh rotates within a seven-day family. Reusing an old refresh credential invalidates the family. An operator pairs one read-only ChatGPT form over SSH. A separate local public client uses a loopback redirect and a short-lived owner grant. There is no public registration.

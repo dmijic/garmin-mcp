@@ -1,4 +1,6 @@
-# Garmin Workout MCP
+# garmin-mcp
+
+The repository and npm package are named `garmin-mcp`. The private ChatGPT connector is **Garmin Workout**. Use the existing checkout at `~/Dev/garmin-mcp`. Run commands from its Git root.
 
 A single-owner Streamable HTTP MCP for personal, non-commercial Garmin data. Node.js 24 serves a private OAuth client over HTTPS. The read path runs on the server while the Mac is asleep.
 

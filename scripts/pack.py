@@ -6,7 +6,7 @@ files = ['package.json','package-lock.json','tsconfig.json','server.js','src/con
 out = root / 'releases'
 out.mkdir(exist_ok=True)
 version = json.loads((root / 'package.json').read_text())['version']
-release = out / f'workout-{version}.zip'
+release = out / f'garmin-mcp-{version}.zip'
 bundle = io.BytesIO()
 with ZipFile(bundle, 'w') as archive:
     for name in sorted(files):

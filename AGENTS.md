@@ -1,4 +1,6 @@
-# Garmin Workout MCP
+# garmin-mcp
+
+Use the canonical garmin-mcp Git root under ~/Dev. Preserve any local Codex attachments. The ChatGPT connector stays Garmin Workout. Keep credential names, OAuth identities and private runtime directories independent of the checkout name.
 
 Start by checking the working directory, Git state and runtime. Reuse this checkout. Keep the installation single-owner. Only the official Garmin Personal API may receive its key. Never print secrets, OAuth parameters, raw activity data, device identifiers or browser profiles. Keep private state outside Git, build archives and web roots.
 

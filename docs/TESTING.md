@@ -6,6 +6,10 @@ Run `node scripts/probe.mjs` only with your own configured server. It validates 
 
 A private test installation has completed an authenticated read, ChatGPT status and preview, and a delayed Dot status call with a distinct audit proof. Actual A and B saves, watch dispatch, duplicate checks and physical verification remain untested. No public fixtures contain personal data.
 
+## Launcher check
+
+Run `scripts/resume.command --check` from outside the repository on a provisioned Mac. Confirm the printed path matches the active Git root. Check `scripts/worker status` separately. No browser startup or worker provisioning is needed.
+
 ## Read upgrade
 
 The read tests cover 28 route contracts including two excluded routes, synthetic wellness shapes, identity and scope rejection, revoked and expired credentials, legacy visibility, request budgets, overlong pages, cache coalescing, rate limits, transient errors, DST, overnight sleep, corrupted FIT and ZIP, isolated decoding, ambiguous exercises, repeated steps, incomplete sets, bodyweight, progress and coaching. Use only synthetic fixtures in Git.

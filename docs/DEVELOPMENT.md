@@ -1,5 +1,7 @@
 # Development
 
+Run these commands from `~/Dev/garmin-mcp`. Verify `git rev-parse --show-toplevel` before making changes. The release filename is `releases/garmin-mcp-<version>.zip`. Previous releases keep their original names and checksums.
+
 Use Node.js 24, npm, TypeScript and Python 3 for reproducible packaging. Swift and Chrome are only needed for local macOS work. Keep the lockfile. No database daemon, container or separate model API is required.
 
 ```sh

@@ -10,12 +10,12 @@ On macOS, scripts/key.swift provides masked Keychain entry for a new installatio
 
 Build with the development checks. Upload the reviewed ZIP to the dedicated Node application, choose Express, Node 24, npm, build script build, entry server.js. No environment secrets belong in the upload. Check /healthz, both discovery documents, the /mcp 401 challenge, and an authenticated probe after restart.
 
-Locally create .private with mode 0700. Store only the matching HTTPS origin in .private/site.json as a JSON object with the origin property. Use a trusted Node 24 binary for the private worker link.
+Locally create .private with mode 0700. Store only the matching HTTPS origin in .private/site.json as a JSON object with the origin property. Use a trusted Node 24 executable for the worker. On APFS, clone it during first installation. Refresh the private executable after upgrading Node. Keep it outside Git and release archives.
 
 ```sh
 umask 077
 mkdir -p .private
-ln -s "$(command -v node)" .private/node
+test ! -e .private/node && cp -c "$(node -p process.execPath)" .private/node
 swiftc scripts/worker-key.swift -o .private/worker-key
 .private/worker-key provision
 node scripts/probe.mjs
@@ -26,6 +26,12 @@ Provision installs only a credential digest on the server. To rotate, stop the w
 ## Pair ChatGPT
 
 In Plugins, add a custom MCP with the full HTTPS /mcp endpoint. Choose OAuth, user-defined client workout-chatgpt, method none, PKCE S256 and training.read. Confirm the discovered resource and exact callback https://chatgpt.com/connector_platform_oauth_redirect. Start connecting, verify the origin, and run `scripts/control.sh pair` locally. Enter the pairing identifier from your own current consent screen. Approve on that screen within 90 seconds. Never approve a request initiated elsewhere. Repeat after family expiry.
+
+## Local checkout and launchers
+
+The canonical Git checkout is `~/Dev/garmin-mcp`. Start an offline check from any directory with `~/Dev/garmin-mcp/scripts/resume.command --check`. It validates the runtime and project paths without logging in, opening Chrome, provisioning credentials or starting the worker. The standard launcher still resumes the supervised worker.
+
+The Keychain service remains `garmin-workout-mcp` with accounts `garmin-personal` and `mac-worker-v1`. The dedicated profile stays under `~/Library/Application Support/garmin-workout-mcp`. Hostinger keeps `~/.garmin-workout-mcp`. Preserve these identifiers during checkout moves. Never rerun provision just because the checkout moved. Existing connections use the same OAuth clients and Garmin Workout name.
 
 ## Control and recovery
 

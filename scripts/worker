@@ -10,13 +10,27 @@ running(){
  test -n "$pid" && ps -p "$pid" -o command= | grep -Fq "node $PWD/scripts/connect.mjs"
 }
 case "${1:-status}" in
+ check)
+ test -x .private/node && test -x .private/worker-key && test -r .private/site.json
+ .private/node -e '
+   const fs=require("node:fs");
+   if(process.versions.node.split(".")[0]!=="24" ||
+      require("./package.json").name!=="garmin-mcp" ||
+      !fs.existsSync("scripts/connect.mjs") ||
+      !fs.existsSync("scripts/resume.command")) process.exit(1);
+   require.resolve("playwright");
+   require.resolve("zod");
+ '
+ .private/node --check scripts/connect.mjs
+ printf 'Worker paths and Node 24 OK in %s\n' "$PWD"
+ ;;
  start|resume)
  if running; then cat "$pidfile"; exit; fi
  if [ ! -x .private/worker-key ] || [ scripts/worker-key.swift -nt .private/worker-key ]; then
    /usr/bin/swiftc scripts/worker-key.swift -o .private/worker-key
  fi
  if ! test -x .private/node; then
-   echo "Link a trusted Node 24 binary at .private/node first" >&2
+   echo "Install a trusted Node 24 executable at .private/node first" >&2
    exit 1
  fi
  exec "$PWD/.private/worker-key"
