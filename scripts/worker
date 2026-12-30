@@ -11,7 +11,9 @@ running(){
 }
 case "${1:-status}" in
  check)
- test -x .private/node && test -x .private/worker-key && test -r .private/site.json
+ test -x .private/node || { echo "Missing private Node executable" >&2; exit 1; }
+ test -x .private/worker-key || { echo "Missing worker helper" >&2; exit 1; }
+ test -r .private/site.json || { echo "Missing local site configuration" >&2; exit 1; }
  .private/node -e '
    const fs=require("node:fs");
    if(process.versions.node.split(".")[0]!=="24" ||
