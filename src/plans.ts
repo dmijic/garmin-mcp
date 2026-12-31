@@ -172,11 +172,35 @@ export class PlanStore {
     const p = this.load(q.slot, q.revision);
     return p ? { source: "private_plan", plan: display(p) } : { error: "not_found" };
   }
-  preview(request: Draft, client: string) {
-    const d = input.parse(request),
-      old = this.load(d.slot);
+  // Access tokens rotate between tool calls. The issuing authorization family remains stable.
+  private binding(client: string, grant: string) {
+    const current = this.db.sql
+      .prepare(
+        "SELECT payload,partner FROM oauth_state WHERE kind='access' AND client=? AND digest=? AND expires>?",
+      )
+      .get(client, grant, Date.now());
+    if (!current || !plansEnabled() || existsSync(privateFile("disabled"))) return { error: "grant_expired" };
+    const auth = JSON.parse(String(current.payload));
+    if (
+      typeof current.partner !== "string" ||
+      !/^[0-9a-f]{64}$/.test(current.partner) ||
+      auth.subject !== owner ||
+      auth.issuer !== issuer ||
+      auth.audience !== resource ||
+      auth.redirect !== this.db.client(client)?.redirectUris[0] ||
+      auth.readVersion !== 2 ||
+      auth.scope.join(" ") !== `${scope} ${plans}`
+    )
+      return { error: "grant_invalid" };
+    return { family: hash(JSON.stringify([client, current.partner])) };
+  }
+  preview(request: Draft, client: string, grant: string) {
+    const d = input.parse(request);
     const error = problem(d.blocks);
     if (error) return { error };
+    const binding = this.binding(client, grant);
+    if ("error" in binding) return binding;
+    const old = this.load(d.slot);
     if ((old?.revision ?? 0) !== d.base_revision) return { error: "stale_revision" };
     if (JSON.stringify(old?.blocks) === JSON.stringify(d.blocks) && this.load()?.slot === d.slot)
       return { error: "unchanged" };
@@ -186,7 +210,7 @@ export class PlanStore {
     db.prepare("DELETE FROM strength_preview WHERE expires<=?").run(Date.now());
     db.prepare("INSERT INTO strength_preview VALUES(?,?,?)").run(
       preview_id,
-      hash(JSON.stringify([owner, client, d, expires_at])),
+      hash(JSON.stringify([owner, binding.family, d, expires_at])),
       expires_at,
     );
     return {
@@ -199,30 +223,15 @@ export class PlanStore {
   }
   save(q: z.infer<typeof confirm>, client: string, grant: string) {
     const { preview_id, expires_at, ...d } = confirm.parse(q);
-    const digest = hash(JSON.stringify([owner, grant, d, expires_at]));
-    const replayId = hash(JSON.stringify([preview_id, digest]));
     if (!plansEnabled()) return { error: "invalid_preview" };
     const sql = this.db.sql;
     sql.exec("BEGIN IMMEDIATE");
     try {
       const run = () => {
-        const current = sql
-          .prepare(
-            "SELECT payload FROM oauth_state WHERE kind='access' AND client=? AND digest=? AND expires>?",
-          )
-          .get(client, grant, Date.now());
-        if (!current || !plansEnabled() || existsSync(privateFile("disabled")))
-          return { error: "grant_expired" };
-        const auth = JSON.parse(String(current.payload));
-        if (
-          auth.subject !== owner ||
-          auth.issuer !== issuer ||
-          auth.audience !== resource ||
-          auth.redirect !== this.db.client(client)?.redirectUris[0] ||
-          auth.readVersion !== 2 ||
-          auth.scope.join(" ") !== `${scope} ${plans}`
-        )
-          return { error: "grant_invalid" };
+        const binding = this.binding(client, grant);
+        if ("error" in binding) return binding;
+        const digest = hash(JSON.stringify([owner, binding.family, d, expires_at]));
+        const replayId = hash(JSON.stringify([preview_id, digest]));
         const previous = sql
           .prepare("SELECT rev FROM strength_plan WHERE owner=? AND slot=? AND preview=?")
           .get(owner, d.slot, replayId);
@@ -313,7 +322,7 @@ export function registerPlans(
         "Preview full private plan. Read current slot first, preserve unrelated blocks. New slot uses revision 0. kg null means unspecified. Rest follows each set, last rest 0. Max 50 steps including rests. Show diff for approval.",
       inputSchema: input,
     },
-    (v) => result((store) => store.preview(v, grant)),
+    (v) => result((store) => store.preview(v, client, grant)),
   );
   server.registerTool(
     "save_strength_plan",

@@ -24,4 +24,4 @@ The foreground local OAuth client and the Keychain-authenticated worker run as s
 
 ## Private plans in 0.3.0
 
-The existing OAuth server requires a separate plan scope. PlanStore binds an expiring preview to the owner, access grant and complete validated draft. A transaction checks the grant, content and base revision before appending an immutable version. The confirmation UI belongs to the client. A separate device credential only reads the latest plan and its FIT export. The app can show a set guide even when native import is uncertain. [Setup and recovery](CONNECT_IQ.md).
+The existing OAuth server requires a separate plan scope. PlanStore binds an expiring preview to the owner, client, OAuth authorization family and complete validated draft. Token rotation within the same grant preserves previews. A transaction checks the current access token, grant, content and base revision before appending an immutable version. The confirmation UI belongs to the client. A separate device credential only reads the latest plan and its FIT export. The app can show a set guide even when native import is uncertain. [Setup and recovery](CONNECT_IQ.md).

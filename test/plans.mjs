@@ -79,22 +79,22 @@ test("Strength FIT round trip, exact IDs, per-set load, missing weight and betwe
 test("Invalid IDs, excessive steps, invalid weight, trailing rest, injection and stale base fail closed", () => {
   const store = new PlanStore(db);
   assert.equal(
-    store.preview({ ...draft, blocks: [{ ...curl, exercise_id: "curl:9999" }] }, "x").error,
+    store.preview({ ...draft, blocks: [{ ...curl, exercise_id: "curl:9999" }] }, "x", "x").error,
     "unknown_exercise",
   );
-  assert.equal(store.preview({ ...draft, blocks: Array(15).fill(hammer) }, "x").error, "step_limit");
+  assert.equal(store.preview({ ...draft, blocks: Array(15).fill(hammer) }, "x", "x").error, "step_limit");
   assert.equal(
-    store.preview({ ...draft, blocks: [{ ...curl, sets: curl.sets.slice(0, 1) }] }, "x").error,
+    store.preview({ ...draft, blocks: [{ ...curl, sets: curl.sets.slice(0, 1) }] }, "x", "x").error,
     "trailing_rest",
   );
-  assert.equal(store.preview(second, "x").error, "stale_revision");
+  assert.equal(store.preview(second, "x", "x").error, "grant_expired");
   for (const bad of [
     { ...draft, url: "https://bad.invalid" },
     { ...draft, slot: 0 },
     { ...draft, blocks: [{ ...curl, exercise_id: "run instructions" }] },
     { ...draft, blocks: [{ ...curl, sets: [{ kg: -2, reps: 7, rest_s: 0 }] }] },
   ])
-    assert.throws(() => store.preview(bad, "x"));
+    assert.throws(() => store.preview(bad, "x", "x"));
 });
 test("OAuth plan scope, real MCP client, transactional replay, revocation, watch pairing, FIT download and global shutdown", async (t) => {
   const app = application(db, "127.0.0.1:41409");
@@ -187,17 +187,32 @@ test("OAuth plan scope, real MCP client, transactional replay, revocation, watch
     tools.filter((v) => !v.annotations.readOnlyHint).map((v) => v.name),
     ["save_strength_plan"],
   );
+  let access = client.token.access_token;
   const call = async (name, args) =>
-    (await client.rpc("tools/call", { name, arguments: args })).structuredContent;
+    (await client.rpc("tools/call", { name, arguments: args }, access)).structuredContent;
   const preview = async (d) => {
     const x = await call("preview_strength_plan", d);
     assert(x.preview_id);
     return { ...d, preview_id: x.preview_id, expires_at: x.expires_at };
   };
   const save = (x) => call("save_strength_plan", x);
+  assert.equal((await call("preview_strength_plan", second)).error, "stale_revision");
   const one = await preview(draft),
     other = await preview(draft);
   assert.equal((await save({ ...one, slot: 2 })).error, "invalid_preview");
+  const cross = await reordered.rpc(
+    "tools/call",
+    { name: "save_strength_plan", arguments: one },
+    rotated.access_token,
+  );
+  assert.equal(cross.structuredContent.error, "invalid_preview");
+  const fresh = await client.exchange({
+    grant_type: "refresh_token",
+    refresh_token: client.token.refresh_token,
+  });
+  assert.equal(new PlanStore(db).save(one, "workout-local", hash(access)).error, "grant_expired");
+  access = fresh.access_token;
+  Object.assign(client.token, fresh);
   assert.equal((await save(one)).revision, 1);
   assert.equal((await save(one)).replay, true);
   assert.equal((await save(other)).error, "stale_revision");
