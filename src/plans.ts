@@ -252,15 +252,31 @@ export class PlanStore {
     }
   }
 }
-export function registerPlans(server: McpServer, storage: PlanStore, client: string, grant: string) {
+export function registerPlans(
+  server: McpServer,
+  storage: PlanStore | undefined,
+  client: string,
+  grant: string,
+) {
   const base = {
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     _meta: { securitySchemes: [{ type: "oauth2", scopes: [scope, plans] }] },
   };
-  function result(call: () => object) {
+  function result(call: (store: PlanStore) => object) {
+    // A read-only ChatGPT grant can discover the descriptors, never execute a plan operation.
+    if (!storage)
+      return {
+        isError: true,
+        content: [{ type: "text" as const, text: "Separate authorization for private plans required." }],
+        _meta: {
+          "mcp/www_authenticate": [
+            `Bearer resource_metadata="${issuer}/.well-known/oauth-protected-resource/mcp", scope="${scope} ${plans}", error="insufficient_scope", error_description="Authorize private strength plans"`,
+          ],
+        },
+      };
     let data: Record<string, unknown>;
     try {
-      data = plansEnabled() ? { ...call() } : { error: "plans_disabled" };
+      data = plansEnabled() ? { ...call(storage) } : { error: "plans_disabled" };
     } catch {
       data = { error: "plan_unavailable" };
     }
@@ -287,7 +303,7 @@ export function registerPlans(server: McpServer, storage: PlanStore, client: str
         "Private plans only. Omit slot to list. Supply slot and optional revision for ordered sets in kg, seconds and UTC milliseconds.",
       inputSchema: get,
     },
-    (v) => result(() => storage.get(v)),
+    (v) => result((store) => store.get(v)),
   );
   server.registerTool(
     "preview_strength_plan",
@@ -297,7 +313,7 @@ export function registerPlans(server: McpServer, storage: PlanStore, client: str
         "Preview full private plan. Read current slot first, preserve unrelated blocks. New slot uses revision 0. kg null means unspecified. Rest follows each set, last rest 0. Max 50 steps including rests. Show diff for approval.",
       inputSchema: input,
     },
-    (v) => result(() => storage.preview(v, grant)),
+    (v) => result((store) => store.preview(v, grant)),
   );
   server.registerTool(
     "save_strength_plan",
@@ -308,6 +324,6 @@ export function registerPlans(server: McpServer, storage: PlanStore, client: str
         "After explicit approval save the exact preview as the active private watch plan. Reuse unchanged input, preview_id and expires_at. Does not edit Garmin Connect or prove delivery.",
       inputSchema: confirm,
     },
-    (v) => result(() => storage.save(v, client, grant)),
+    (v) => result((store) => store.save(v, client, grant)),
   );
 }

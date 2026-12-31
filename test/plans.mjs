@@ -131,6 +131,35 @@ test("OAuth plan scope, real MCP client, transactional replay, revocation, watch
     refresh_token: read.token.refresh_token,
   });
   assert.equal((await read.rpc("tools/list", {}, renewed.access_token)).tools.length, 15);
+  const chat = db.client("workout-chatgpt");
+  const limited = random();
+  await db.put("access", limited, chat.id, Date.now() + 60000, {
+    ...db.claims(chat),
+    scope: ["training.read"],
+    readVersion: 2,
+  });
+  const descriptors = (await read.rpc("tools/list", {}, limited)).tools;
+  assert.equal(descriptors.length, 19);
+  for (const [name, args] of Object.entries({
+    get_strength_plan: {},
+    find_strength_exercises: { query: "curl" },
+    preview_strength_plan: draft,
+    save_strength_plan: { ...draft, preview_id: random(), expires_at: Date.now() + 10000 },
+  })) {
+    assert.deepEqual(
+      descriptors.find((t) => t.name === name)._meta.securitySchemes[0].scopes,
+      scope.split(" "),
+    );
+    const blocked = await read.rpc("tools/call", { name, arguments: args }, limited);
+    assert.equal(blocked.isError, true);
+    assert.equal(blocked.structuredContent, undefined);
+    assert.match(
+      blocked._meta["mcp/www_authenticate"][0],
+      /scope="training.read training.plans", error="insufficient_scope"/,
+    );
+  }
+  assert.equal(db.sql.prepare("select count(*) n from strength_preview").get().n, 0);
+  assert.equal(db.sql.prepare("select count(*) n from strength_plan").get().n, 0);
   const client = await login(scope);
   await client.rpc("initialize", init);
   await client.rpc("notifications/initialized");

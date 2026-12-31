@@ -135,7 +135,8 @@ function tools(
     (v) => json(q.status(v.job_id)),
   );
   if (extended) registerReads(server, signal, db, client);
-  if (planStore) registerPlans(server, planStore, client, grant);
+  if (planStore || (client === "workout-chatgpt" && extended && !canWrite && plansEnabled()))
+    registerPlans(server, planStore, client, grant);
   if (canWrite) {
     const effect = {
       annotations: { ...base.annotations, readOnlyHint: false, destructiveHint: true },
