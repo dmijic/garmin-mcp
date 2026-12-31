@@ -15,3 +15,7 @@ dist/
 *.pem
 *.key
 .env
+*.der
+*.prg
+*.iq
+*.prg.debug.xml

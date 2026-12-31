@@ -8,7 +8,10 @@ const dir = process.env.GARMIN_HOME || join(homedir(), ".garmin-workout-mcp");
 const { origin, owner } = JSON.parse(readFileSync(join(dir, "config.json"), "utf8"));
 const db = new DatabaseSync(join(dir, "state.sqlite"), { timeout: 2000 });
 const [op, client, scope] = process.argv.slice(2);
-if (op === "pair") {
+if (op === "pair" || op === "pair-plans") {
+  const requested = op === "pair" ? "training.read" : "training.read training.plans";
+  if (op === "pair-plans" && readFileSync(join(dir, "enable-plans"), "utf8").trim() !== "yes")
+    process.exit(1);
   const pair = readFileSync(0, "utf8").trim();
   if (!/^[a-f0-9]{20}$/.test(pair)) process.exit(2);
   const rows = db
@@ -23,7 +26,7 @@ if (op === "pair") {
     data.subject !== owner ||
     data.issuer !== origin ||
     data.audience !== `${origin}/mcp` ||
-    data.q.scope !== "training.read" ||
+    data.q.scope !== requested ||
     data.q.client_id !== "workout-chatgpt" ||
     data.q.redirect_uri !== "https://chatgpt.com/connector_platform_oauth_redirect"
   )
@@ -41,11 +44,17 @@ if (op === "pair") {
       scope: data.q.scope,
     }),
   );
-  console.log("paired_read_only");
+  console.log(op === "pair" ? "paired_read_only" : "paired_private_plans");
   process.exit();
 }
 if (op === "revoke") {
+  db.exec("BEGIN IMMEDIATE");
   db.exec("DELETE FROM oauth_state");
+  for (const name of ["watch_pair", "strength_preview"]) {
+    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(name))
+      db.exec(name === "watch_pair" ? "DELETE FROM watch_pair" : "DELETE FROM strength_preview");
+  }
+  db.exec("COMMIT");
   process.exit();
 }
 if (op === "proof") {
@@ -59,7 +68,7 @@ if (
   op !== "grant" ||
   process.stdout.isTTY ||
   !["workout-local", "workout-chatgpt"].includes(client) ||
-  !["training.read", "training.read training.write"].includes(scope)
+  !["training.read", "training.read training.write", "training.read training.plans"].includes(scope)
 )
   process.exit(2);
 const code = randomBytes(32).toString("hex");

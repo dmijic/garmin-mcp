@@ -4,6 +4,10 @@ The repository and npm package are named `garmin-mcp`. The private ChatGPT conne
 
 A single-owner Streamable HTTP MCP for personal, non-commercial Garmin data. Node.js 24 serves a private OAuth client over HTTPS. The read path runs on the server while the Mac is asleep.
 
+## Version 0.3.0
+
+A separate owner grant adds [private strength plans](docs/CONNECT_IQ.md). Look up FIT exercises, inspect a version, preview changes and save a new revision. A paired Connect IQ app can display the latest plan and request a native workout. Existing Garmin Connect templates stay unchanged. Both new features default to off.
+
 ## Version 0.2.0
 
 Ten additional read-only tools cover daily summaries, wellness, recorded activities and attached workouts, strength sets, exercise progress, training statistics and morning, hourly and evening context. See the [tool reference](docs/MCP_TOOLS.md), [Personal API matrix](docs/GARMIN_API_COVERAGE.md), [data model](docs/DATA_MODEL.md) and [Croatian guide](docs/USER_GUIDE.md).
@@ -18,7 +22,7 @@ Ten additional read-only tools cover daily summaries, wellness, recorded activit
 | `preview_workout_change` | Fixed synthetic A to B comparison. No executable plan until a verified A exists |
 | `get_job_status` | Separate evidence for a save and a dispatch |
 
-**Writes are off by default.** The [supervised A/B workflow](docs/OPERATIONS_RUNBOOK.md#supervised-ab-test) uses a separate temporary local OAuth grant and an operator in the signed-in Garmin Connect UI. It is restricted to one synthetic template. The Personal API and the read-only ChatGPT connector cannot dispatch a template. A Mac and a visible authenticated browser are required for the supervised steps.
+**Garmin Connect writes are off by default.** The [supervised A/B workflow](docs/OPERATIONS_RUNBOOK.md#supervised-ab-test) uses a separate temporary local OAuth grant and an operator in the signed-in Garmin Connect UI. It is restricted to one synthetic template. The Personal API and the read-only ChatGPT connector cannot dispatch a template. A Mac and a visible authenticated browser are required for the supervised steps.
 
 ## Try it
 

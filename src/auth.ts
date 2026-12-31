@@ -9,13 +9,22 @@ export const issuer = config.origin,
   resource = `${issuer}/mcp`,
   owner = config.owner,
   scope = "training.read",
-  write = "training.write";
+  write = "training.write",
+  plans = "training.plans";
+export const plansEnabled = () => read("enable-plans") === "yes";
+const scopes = () => [
+  scope,
+  ...(plansEnabled() ? [plans] : []),
+  ...(read("enable-write") === "yes" ? [write] : []),
+];
 export const codex = "http://127.0.0.1:49186/callback";
 const grants = ["authorization_code", "refresh_token"];
 export const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 export const random = () => randomBytes(32).toString("hex");
 const valid = (s?: string[]) =>
-  s?.join(" ") === scope || (s?.join(" ") === `${scope} ${write}` && read("enable-write") === "yes");
+  s?.join(" ") === scope ||
+  (s?.join(" ") === `${scope} ${plans}` && plansEnabled()) ||
+  (s?.join(" ") === `${scope} ${write}` && read("enable-write") === "yes");
 export class State {
   readonly sql: DatabaseSync;
   constructor(path: string) {
@@ -220,7 +229,7 @@ const authQuery = z.object({
   client_id: z.string(),
   redirect_uri: z.string(),
   resource: targetResource,
-  scope: z.enum([scope, `${scope} ${write}`]),
+  scope: z.enum([scope, `${scope} ${write}`, `${scope} ${plans}`]),
   state: z.string().regex(/^[!-~]{1,1024}$/),
   code_challenge: z.string().regex(/^[\w-]{43}$/),
   code_challenge_method: z.literal("S256"),
@@ -241,7 +250,7 @@ export function metadata(app: Express) {
       res.json({
         resource,
         authorization_servers: [issuer],
-        scopes_supported: read("enable-write") === "yes" ? [scope, write] : [scope],
+        scopes_supported: scopes(),
         bearer_methods_supported: ["header"],
       }),
   );
@@ -257,7 +266,7 @@ export function metadata(app: Express) {
       token_endpoint_auth_methods_supported: ["none"],
       revocation_endpoint_auth_methods_supported: ["none"],
       grant_types_supported: grants,
-      scopes_supported: read("enable-write") === "yes" ? [scope, write] : [scope],
+      scopes_supported: scopes(),
       resource_indicators_supported: true,
     }),
   );
@@ -284,7 +293,10 @@ export function oauth(app: Express, db: State) {
       cookie = randomBytes(32).toString("hex");
 
     if (!valid(q.scope.split(" "))) return invalid(res);
-    const pair = client.id === "workout-chatgpt" && q.scope === scope ? random().slice(0, 20) : null;
+    const pair =
+      client.id === "workout-chatgpt" && (q.scope === scope || q.scope === `${scope} ${plans}`)
+        ? random().slice(0, 20)
+        : null;
     await db.put("form", cookie + nonce, client.id, Date.now() + 300000, { ...db.claims(client), q, pair });
     res.cookie("__Host-consent", cookie, {
       httpOnly: true,
@@ -297,7 +309,7 @@ export function oauth(app: Express, db: State) {
       .set("Referrer-Policy", "strict-origin")
       .type("html")
       .send(
-        `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Garmin Workout</title><main><h1>Garmin Workout</h1><p>Klijent ${client.id} traži čitanje aktivnosti, serija i povijesti treninga, sna, pulsa, HRV-a, stresa, Body Batteryja, kisika, kondicije, težine, prehrane, hidratacije i odabranih postavki${q.scope.includes(write) ? " i promjeni testnog treninga" : ""}.</p><form method="post" action="/approve"><input type="hidden" name="nonce" value="${nonce}">${pair ? `<p>Zahtjev za uparivanje <strong>${pair}</strong></p><p>Potvrdi identifikator putem SSH-a u sljedećih pet minuta. Zatim odobri pristup samo ako si otvorio ovaj zahtjev u ChatGPT-u.</p>` : '<label>Jednokratni kod vlasnika <input name="key" type="password" required autocomplete="off"></label>'} <button>Odobri pristup</button></form></main></html>`,
+        `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Garmin Workout</title><main><h1>Garmin Workout</h1><p>Klijent ${client.id} traži čitanje aktivnosti, serija i povijesti treninga, sna, pulsa, HRV-a, stresa, Body Batteryja, kisika, kondicije, težine, prehrane, hidratacije i odabranih postavki${q.scope.includes(write) ? " i promjeni testnog treninga" : q.scope.includes(plans) ? " te čitanje i spremanje privatnih planova za preuzimanje na uparenom satu bez izmjene Garmin Connecta" : ""}.</p><form method="post" action="/approve"><input type="hidden" name="nonce" value="${nonce}">${pair ? `<p>Zahtjev za uparivanje <strong>${pair}</strong></p><p>Potvrdi identifikator putem SSH-a u sljedećih pet minuta. Zatim odobri pristup samo ako si otvorio ovaj zahtjev u ChatGPT-u.</p>` : '<label>Jednokratni kod vlasnika <input name="key" type="password" required autocomplete="off"></label>'} <button>Odobri pristup</button></form></main></html>`,
       );
   });
   const limits = {

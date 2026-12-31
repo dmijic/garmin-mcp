@@ -18,3 +18,5 @@ The archive is an explicit source allowlist. Production builds run npm install a
 The OAuth and transport design reuses a single-owner server pattern. The [MIT reference client](https://github.com/pedrokehl/garmin-connect-mcp) was reviewed for Personal API scope and token formats. It is not a runtime dependency.
 
 Version 0.2.0 adds no npm dependencies. When changing a route, compare the current Swagger and Python wrapper, cover success and missing values in test/reads.mjs and update the coverage table. Run synthetic tests and review the explicit pack allowlist including the worker thread entry. Confirm that production discovers 15 tools for extended consent and five for legacy grants. Compare the cold and warm performance fields without persisting payloads in the repository.
+
+For 0.3.0 also run `scripts/build-watch.sh` with the [Connect IQ prerequisites](CONNECT_IQ.md). Keep simulator harnesses, generated files, signing material and private site settings outside releases. Test the separate 19-tool consent boundary alongside existing read grants.

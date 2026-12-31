@@ -21,3 +21,7 @@ Only the original five tools are visible to older grants. The read version survi
 ## Supervised test channel
 
 The foreground local OAuth client and the Keychain-authenticated worker run as separate processes. The worker claims one matching job, rechecks its grant and records an exclusive attempt marker. A trusted operator checks the active browser account, watch, template ID, content and deadline, performs a single visible action and supplies a private structured observation. This is operator testimony. The worker has no access to the browser session and cannot independently verify its DOM. A saved revision requires a fresh read of the same ID. Dispatch requires a separate job and an explicit acceptance message. The controller checks the result, repeats the same request to verify idempotency, revokes its temporary grant and closes the SSH window. There is no automatic browser fallback.
+
+## Private plans in 0.3.0
+
+The existing OAuth server requires a separate plan scope. PlanStore binds an expiring preview to the owner, access grant and complete validated draft. A transaction checks the grant, content and base revision before appending an immutable version. The confirmation UI belongs to the client. A separate device credential only reads the latest plan and its FIT export. The app can show a set guide even when native import is uncertain. [Setup and recovery](CONNECT_IQ.md).

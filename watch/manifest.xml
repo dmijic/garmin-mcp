@@ -1,0 +1,10 @@
+<iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
+  <iq:application entry="PlanApp" id="1ca650bc43f14525b73fa5de38c9868d" launcherIcon="@Drawables.Icon" minApiLevel="3.2.0" name="@Strings.AppName" type="watch-app">
+    <iq:products><iq:product id="fenix6xpro"/></iq:products>
+    <iq:permissions>
+      <iq:uses-permission id="Communications"/>
+      <iq:uses-permission id="PersistedContent"/>
+    </iq:permissions>
+    <iq:languages><iq:language>eng</iq:language><iq:language>hrv</iq:language></iq:languages>
+  </iq:application>
+</iq:manifest>

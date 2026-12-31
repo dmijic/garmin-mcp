@@ -22,3 +22,7 @@ Only B may replace A. Require an authenticated reload of A, a privately stored s
 | [Connect UI](https://support.garmin.com/en-US/?faq=wZ52AaLbLG2GC1Lxu2l4k7) | Inspect live controls under the owner's session before any UI mutation | Validate device identity, any Express or mobile step, and physical receipt |
 
 A separately authorized one-time Dot test may call get_daily_coaching_context in hourly mode once. Only report status, timestamp, freshness and reason codes. Match the timestamp, client, mode and tool against the private audit. Never infer a scheduled call from an interactive probe. Do not modify recurring reminders.
+
+## Version 0.3.0 private plans
+
+Preserve the read consent boundary. A separately authorized owner may preview and save a versioned private strength plan with per-set loads and rests. Support a paired Connect IQ guide and an explicit, guarded FIT download. Keep Garmin Connect writes disabled. Verify each of server save, guide display, native import and physical device contents independently.
