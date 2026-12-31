@@ -26,3 +26,5 @@ A separately authorized one-time Dot test may call get_daily_coaching_context in
 ## Version 0.3.0 private plans
 
 Preserve the read consent boundary. A separately authorized owner may preview and save a versioned private strength plan with per-set loads and rests. Support a paired Connect IQ guide and an explicit, guarded FIT download. Keep Garmin Connect writes disabled. Verify each of server save, guide display, native import and physical device contents independently.
+
+A native import check includes the expected local name, set details and presence in the Strength workout list. Verify the launch prompt separately from recording a session. An owner may stop at the prompt without creating an activity.

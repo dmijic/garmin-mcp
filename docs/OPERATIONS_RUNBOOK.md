@@ -1,5 +1,7 @@
 # Operations
 
+For a new server use [the self-hosting guide](SETUP.md) first. Use this runbook to maintain an installation. The supervised worker is optional. Its provisioning and browser procedures are unnecessary for ordinary reads and private plans.
+
 ## Private installation
 
 Use one dedicated HTTPS website with Node.js 24 and a reverse proxy that preserves Host and Authorization and sets X-Forwarded-Proto to https. Set the SSH alias hostinger to your verified account. The control scripts assume the Hostinger Node 24 binary and the default private path. Review both before use.
@@ -10,7 +12,11 @@ On macOS, scripts/key.swift provides masked Keychain entry for a new installatio
 
 Build with the development checks. Upload the reviewed ZIP to the dedicated Node application, choose Express, Node 24, npm, build script build, entry server.js. No environment secrets belong in the upload. Check /healthz, both discovery documents, the /mcp 401 challenge, and an authenticated probe after restart.
 
-Locally create .private with mode 0700. Store only the matching HTTPS origin in .private/site.json as a JSON object with the origin property. Use a trusted Node 24 executable for the worker. On APFS, clone it during first installation. Refresh the private executable after upgrading Node. Keep it outside Git and release archives.
+Locally create .private with mode 0700. Store only the matching HTTPS origin in .private/site.json as a JSON object with the origin property.
+
+### Optional supervised worker only
+
+Skip this section for the watch app. Use a trusted Node 24 executable for the worker. On APFS, clone it during first installation. Refresh the private executable after upgrading Node. Keep it outside Git and release archives.
 
 ```sh
 umask 077
@@ -37,6 +43,10 @@ The Keychain service remains `garmin-workout-mcp` with accounts `garmin-personal
 
 | Command | Effect |
 | --- | --- |
+| `scripts/control.sh pair` | Approve a matching read-only form before the browser confirmation |
+| `scripts/control.sh pair-plans` | Approve a matching read and private plan form before the browser confirmation |
+| `scripts/control.sh watch-pair` | Match a pairing reference on your watch within five minutes |
+| `scripts/control.sh watch-revoke` | Invalidate device access and outstanding pairing requests without changing OAuth |
 | `scripts/control.sh status` | Worker state and live read probe using a separate short-lived client |
 | `scripts/worker resume` | Foreground worker with dedicated Chrome profile, also available via scripts/resume.command |
 | `scripts/worker status` | Local process and most recent heartbeat |
@@ -46,11 +56,18 @@ The Keychain service remains `garmin-workout-mcp` with accounts `garmin-personal
 | `scripts/control.sh disable` | Stop the worker, block writes, disable service and revoke grants |
 | `scripts/control.sh restore-read` | Restore read-only routing, then pair again if revoked |
 
-After restart use resume. There is no daemon, inbound worker port or public tunnel. Login and MFA are performed by the owner. The current build stops at unbound after login until a supervised bootstrap verifies the controls. Avoid creating a second copy if a save was attempted.
+For a supervised worker restart use resume. There is no daemon, inbound worker port or public tunnel. Login and MFA are performed by the owner. The current build stops at unbound after login until a supervised bootstrap verifies the controls. Avoid creating a second copy if a save was attempted.
 
 Keep a private copy of config.json and the matching administrator script, plus the previous verified release ZIP. Keep API credentials in Keychain. Preserve the live SQLite database and local attempt markers during code rollback. Do not restore stale OAuth or job state. If necessary disable the installation, deploy the previous reviewed ZIP to the same website, verify its storage compatibility, restore read-only routing, pair again and run the probe. Leave it disabled if results are uncertain. A service rollback does not revert Garmin data.
 
-## 0.2.0 read-only upgrade
+## Version 0.3.0 upgrade and recovery
+
+1. Verify the deployment target, back up configuration, flags, administrator scripts and a consistent SQLite snapshot outside the webroot. Check the backup using SQLite integrity_check. Retain the previous ZIP by checksum. The public bundle now includes LICENSE, so do not equate different builds solely by version number.
+2. Run [development checks](DEVELOPMENT.md). Inspect the archive and keep the live private home in place. Deploy the reviewed server ZIP, update private authorize.mjs and watch.mjs separately, and keep enable-write off. Preserve existing consent scopes, owner and issuer, jobs, watch state and worker credentials. The new tables are additive.
+3. Validate discovery, authorization, read-only access and state counts. Opt into private plans and watch access only with the owner's explicit approval. Use [the pairing procedure](CONNECT_IQ.md). The live read probe tests the local client. Verify ChatGPT separately.
+4. Preserve backups and stop on unexpected state changes. Follow [rollback and revocation](CONNECT_IQ.md#recovery). Disabling a feature flag pauses access. Revoke compromised grants separately. Do not overwrite active state with an old backup.
+
+## Historical 0.2.0 read-only upgrade
 
 1. Confirm the current release and hash. Record counts of active grants and pending jobs without logging their payloads. Back up config.json, authorize.mjs, enable-write and worker.sha256 to a private 0700 directory under the private home. Use Node SQLite backup on a live database and check integrity on the copy. Keep the key separately in the existing credential store. Retain the previous verified ZIP.
 2. Run the development checks. Inspect the 19 source entries. Use only this application's existing Node 24 build. Preserve the private home, issuer, audience, owner, OAuth client IDs, redirect URIs, database and both write flags.

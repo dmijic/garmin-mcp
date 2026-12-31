@@ -58,6 +58,8 @@ Both return a job status. Read get_job_status with the returned job_id. A stale 
 
 ## Optional private plans
 
+Follow the [new chat prompt](CHATGPT.md) or the [Croatian guide](USER_GUIDE.md) to review a plan before saving. A latest-plan lookup on the watch reads the last saved revision across all slots. Only saving changes that selection. Opening a slot in chat leaves it unchanged.
+
 Four additional tools require fresh approval of both `training.read` and `training.plans` and the plans feature flag. For ChatGPT with extended read consent, discovery may list these tools before approval. Calls without plan access only return an insufficient_scope challenge. They do not use the Personal API. Only the last tool changes the active plan. Never activate a plan without the owner's confirmation of the displayed changes.
 
 | Tool | Purpose and limits | Synthetic example |

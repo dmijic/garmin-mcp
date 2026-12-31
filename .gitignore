@@ -19,3 +19,19 @@ dist/
 *.prg
 *.iq
 *.prg.debug.xml
+
+# Local installation files and private reports
+.garmin-workout-mcp/
+config.json
+site.json
+read-settings.json
+worker.sha256
+pin.json
+*.sqlite3*
+*.db
+*.p12
+*.pfx
+*.jungle
+*.prg.*
+*.iq.*
+IZVJESTAJ-*.md

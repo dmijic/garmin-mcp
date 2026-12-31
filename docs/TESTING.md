@@ -19,3 +19,11 @@ For live verification record daily summary, steps, sleep, recovery, 30 and 90 da
 ## Private plans
 
 test/plans.mjs covers FIT decode and integrity, exact exercises, per-set loads, missing vs zero, step constraints, OAuth separation, competing revisions, modified previews, rotation within one authorization, rejection across grants, replay, device pairing, guide units, stale FIT revision, revocation and shutdown. Separately test a synthetic plan through the remote MCP. Verify the two FIT exports with the SDK and check the guide in the simulator. Record actual ChatGPT consent, physical import, duplicate checks and button behavior independently. Keep evidence private.
+
+### Acceptance checklist for a new installation
+
+1. Run the synthetic tests from a clean source export, without an existing private directory. Build the watch against an example origin for compilation only. Never transfer that demonstration binary.
+2. In your authorized chat, list plans and select an unused slot. Save the approved [synthetic example](../README.md#what-happens-when-you-change-a-workout). Read it back and verify the active slot.
+3. Request a change to the final set only, then cancel. Confirm the saved version is identical. In a separate attempt use a new preview and explicitly approve the displayed changes. Read back the resulting version.
+4. Check the guide and request a download once. Verify the named entry in the native Strength workout list. Check each exercise and set, including zero rest after the final set. Record whether Garmin offers to start. Stop there during a dry run.
+5. For a separately intended workout, record timer start, completion and sync as distinct events. Validate the matching activity after sync. Keep real results and proof outside the public source tree.

@@ -4,7 +4,7 @@ Repository and package name changes do not migrate runtime identities. Keep the 
 
 ChatGPT or a local client uses HTTPS and OAuth authorization code with S256 PKCE. The issuer is the configured HTTPS origin. The audience is the full MCP resource ending in /mcp. The protected resource advertises RFC 9728 metadata. A fixed callback, state, host and origin checks, owner approval, body limits and per-process rate limits constrain access. Public health returns only service status.
 
-The OAuth library handles code exchange. The server stores hashed credentials in a private SQLite database. Access lasts ten minutes. Refresh rotates within a seven-day family. Reusing an old refresh credential invalidates the family. An operator pairs one read-only ChatGPT form over SSH. A separate local public client uses a loopback redirect and a short-lived owner grant. There is no public registration.
+The OAuth library handles code exchange. The server stores hashed credentials in a private SQLite database. Access lasts ten minutes. Refresh rotates within a seven-day family. Reusing an old refresh credential invalidates the family. An operator matches the current ChatGPT form over SSH. Read-only and plan approvals are distinct. A separate local public client uses a loopback redirect and a short-lived owner grant. There is no public registration.
 
 The server exchanges a Personal key for a short-lived in-memory access token. A rejected token can be renewed once. Forbidden requests stop. A rate limit pauses requests. The summary filters by Zagreb date, limits activities, decodes a bounded FIT download in memory and omits names, notes, locations and identifiers. Missing measurements stay null. The 24-hour proof audit holds a random value, time and client class. Expired records are cleaned on subsequent operations.
 
@@ -24,4 +24,15 @@ The foreground local OAuth client and the Keychain-authenticated worker run as s
 
 ## Private plans in 0.3.0
 
-The existing OAuth server requires a separate plan scope. PlanStore binds an expiring preview to the owner, client, OAuth authorization family and complete validated draft. Token rotation within the same grant preserves previews. A transaction checks the current access token, grant, content and base revision before appending an immutable version. The confirmation UI belongs to the client. A separate device credential only reads the latest plan and its FIT export. The app can show a set guide even when native import is uncertain. [Setup and recovery](CONNECT_IQ.md).
+The existing OAuth server requires a separate plan scope. PlanStore binds an expiring preview to the owner, client, OAuth authorization family and complete validated draft. Token rotation within the same grant preserves previews. A transaction checks the current access token, grant, content and base revision before appending an immutable version. The confirmation UI belongs to the client. A separate device credential only reads the latest plan and its FIT export. The app can show a set guide even when native import is uncertain.
+
+| Boundary | Evidence | Still unknown |
+|---|---|---|
+| Preview | Exact proposed blocks and expiry | Whether the owner will approve |
+| Save | New revision and server readback | Whether the watch has fetched it |
+| Download | FIT bytes returned to the client | Whether native import completed |
+| Local lookup | One app-owned workout with the expected name | Exact steps until inspected |
+| Open | Garmin offers to start | Whether the timer was started |
+| Activity | A recorded session appears after sync | Which private revision was followed unless linked or confirmed |
+
+The watch app never reports a physical receipt to the MCP server. [Setup and recovery](CONNECT_IQ.md).

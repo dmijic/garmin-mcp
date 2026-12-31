@@ -1,6 +1,6 @@
 # Development
 
-Run these commands from `~/Dev/garmin-mcp`. Verify `git rev-parse --show-toplevel` before making changes. The release filename is `releases/garmin-mcp-<version>.zip`. Previous releases keep their original names and checksums.
+Run these commands from your Git root. The maintainer checkout is `~/Dev/garmin-mcp`. Verify `git rev-parse --show-toplevel` before making changes. The release filename is `releases/garmin-mcp-<version>.zip`. Archive any prior bundle by checksum before running pack.py again for the same version.
 
 Use Node.js 24, npm, TypeScript and Python 3 for reproducible packaging. Swift and Chrome are only needed for local macOS work. Keep the lockfile. No database daemon, container or separate model API is required.
 
@@ -13,7 +13,7 @@ npm audit
 python3 scripts/pack.py
 ```
 
-The archive is an explicit source allowlist. Production builds run npm install and npm run build on the host. Bundle neither local test state nor compiled dependencies. Keep a reviewed ZIP for rollback. The repository is public, so use generic examples and exclude all installation-specific evidence.
+The archive is an explicit source allowlist including the project LICENSE. The package stays private to prevent accidental npm publication. Production builds run npm install and npm run build on the host. Bundle neither local test state nor compiled dependencies. Keep a reviewed ZIP for rollback. The repository is public, so use generic examples and exclude all installation-specific evidence.
 
 The OAuth and transport design reuses a single-owner server pattern. The [MIT reference client](https://github.com/pedrokehl/garmin-connect-mcp) was reviewed for Personal API scope and token formats. It is not a runtime dependency.
 
