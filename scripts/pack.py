@@ -2,7 +2,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import hashlib, json, io
 root = Path(__file__).resolve().parents[1]
-files = ['package.json','package-lock.json','tsconfig.json','server.js','src/config.ts','src/app.ts','src/auth.ts','src/garmin.ts','src/workout.ts','src/worker.ts','src/api.ts','src/common.ts','src/routes.ts','src/fit.ts','src/wellness.ts','src/activities.ts','src/coaching.ts','src/reads.ts','src/decoder.ts','src/plans.ts','src/watch.ts']
+files = ['LICENSE','package.json','package-lock.json','tsconfig.json','server.js','src/config.ts','src/app.ts','src/auth.ts','src/garmin.ts','src/workout.ts','src/worker.ts','src/api.ts','src/common.ts','src/routes.ts','src/fit.ts','src/wellness.ts','src/activities.ts','src/coaching.ts','src/reads.ts','src/decoder.ts','src/plans.ts','src/watch.ts']
 out = root / 'releases'
 out.mkdir(exist_ok=True)
 version = json.loads((root / 'package.json').read_text())['version']
