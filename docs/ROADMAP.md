@@ -1,8 +1,7 @@
 # Remaining work
 
-1. Inspect signed-in Connect with the owner. Verify the intended account, watch compatibility, unique device identity, UI controls, repeat semantics and units. Resolve the first-click and autosave behavior before enabling any action.
-2. Complete the isolated A bootstrap and secure snapshot binding. Check shortened name collisions. Reopen by ID before dispatch. Stop for physical confirmation of A.
-3. Revalidate the browser adapter, lease checks and release independently. Permit a single A to B change only after confirmation, then verify idempotency, sync, physical receipt and one copy. Keep unrelated writes disabled.
+1. Keep the supervised test separate from the unattended adapter. The latter assumes an English form and an older route. Do not enable it without authenticated inspection, lease and identity checks, independent security review and a separate authorization.
+2. Keep the existing connector read-only. General workout edits and automatic watch delivery are outside the isolated test. Reassess documented Training API capabilities if the owner obtains access.
 
 ## Read maintenance
 

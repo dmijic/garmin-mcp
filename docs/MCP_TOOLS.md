@@ -42,3 +42,14 @@ All 15 tools below require owner OAuth and training.read. Ten additional reads r
 Today is the default for dated metrics. Series are opt-in. The API has no supported minute-level step timeline. See [coverage](GARMIN_API_COVERAGE.md) and [semantics](DATA_MODEL.md). History and progress cover the fetched page. For larger comparisons retrieve all pages and respect missing files. The statistics tool uses reported summary totals for longer periods without downloading every FIT.
 
 Write tools are absent from this release configuration. Existing experimental apply and send operations retain their separate scope, flags and queue checks.
+
+## Temporary local test scope
+
+Only the separate, supervised client with both scopes during an explicitly authorized test window can invoke these tools. Both have external effects. Do not expose them as read tools. Use the actual opaque values returned by the preceding calls.
+
+| Tool | Required input | Effect |
+| --- | --- | --- |
+| apply_workout_change | plan_id from preview, idempotency_key of 16–80 word or hyphen characters | Queue one verified A to B replacement after physical confirmation of A |
+| send_to_device | revision from verified B, separate idempotency_key with the same constraints | Queue a single dispatch to the bound watch |
+
+Both return a job status. Read get_job_status with the returned job_id. A stale revision, missing worker or missing confirmation blocks the request. An ambiguous attempt requires reconciliation. Never treat send_accepted as a delivery receipt. After B the old A to B preview is stale by design.

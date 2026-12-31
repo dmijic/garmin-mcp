@@ -34,7 +34,13 @@ if setup{
  child.currentDirectoryURL=project
  child.environment=["HOME":FileManager.default.homeDirectoryForCurrentUser.path,"PATH":"/usr/bin:/bin:/usr/sbin:/sbin","TMPDIR":NSTemporaryDirectory()]
  child.executableURL=node.resolvingSymlinksInPath()
- child.arguments=[project.appendingPathComponent("scripts/connect.mjs").path]
+ switch CommandLine.arguments.last {
+ case "supervised-apply","supervised-send":
+  let op = CommandLine.arguments.last == "supervised-apply" ? "apply" : "send"
+  child.arguments=[project.appendingPathComponent("scripts/supervised.mjs").path,"worker",op]
+ default:
+  child.arguments=[project.appendingPathComponent("scripts/connect.mjs").path]
+ }
 }
 try child.run()
 pipe.fileHandleForWriting.write(setup ? Data(hex(Data(SHA256.hash(data:token))).utf8):token)

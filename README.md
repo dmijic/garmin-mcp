@@ -18,7 +18,7 @@ Ten additional read-only tools cover daily summaries, wellness, recorded activit
 | `preview_workout_change` | Fixed synthetic A to B comparison. No executable plan until a verified A exists |
 | `get_job_status` | Separate evidence for a save and a dispatch |
 
-**Write support is experimental and disabled.** The Personal API exposes activity reads. The browser controls for modifying and dispatching a template still require verification on a signed-in account. This release cannot independently create or deliver a workout to a watch.
+**Writes are off by default.** The [supervised A/B workflow](docs/OPERATIONS_RUNBOOK.md#supervised-ab-test) uses a separate temporary local OAuth grant and an operator in the signed-in Garmin Connect UI. It is restricted to one synthetic template. The Personal API and the read-only ChatGPT connector cannot dispatch a template. A Mac and a visible authenticated browser are required for the supervised steps.
 
 ## Try it
 
