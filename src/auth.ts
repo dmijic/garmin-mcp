@@ -224,12 +224,17 @@ export class State {
 const targetResource = z
   .union([z.literal(resource), z.tuple([z.literal(resource), z.literal(resource)])])
   .transform(() => resource);
+// ChatGPT may sort the two approved scopes alphabetically. Normalize only this exact pair.
+const orderedScopes = (value: string) => (value === `${plans} ${scope}` ? `${scope} ${plans}` : value);
 const authQuery = z.object({
   response_type: z.literal("code"),
   client_id: z.string(),
   redirect_uri: z.string(),
   resource: targetResource,
-  scope: z.enum([scope, `${scope} ${write}`, `${scope} ${plans}`]),
+  scope: z
+    .string()
+    .transform(orderedScopes)
+    .pipe(z.enum([scope, `${scope} ${write}`, `${scope} ${plans}`])),
   state: z.string().regex(/^[!-~]{1,1024}$/),
   code_challenge: z.string().regex(/^[\w-]{43}$/),
   code_challenge_method: z.literal("S256"),
@@ -363,6 +368,7 @@ export function oauth(app: Express, db: State) {
     rateLimit({ ...limits, limit: 60, keyGenerator: () => "token" }),
     async (req: Request, res: Response) => {
       const b = req.body;
+      if (typeof b?.scope === "string") b.scope = orderedScopes(b.scope);
       if (b && targetResource.safeParse(b.resource).success) b.resource = resource;
       if (
         !req.is("application/x-www-form-urlencoded") ||

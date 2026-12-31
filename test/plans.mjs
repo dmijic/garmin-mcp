@@ -160,6 +160,24 @@ test("OAuth plan scope, real MCP client, transactional replay, revocation, watch
   }
   assert.equal(db.sql.prepare("select count(*) n from strength_preview").get().n, 0);
   assert.equal(db.sql.prepare("select count(*) n from strength_plan").get().n, 0);
+  await assert.rejects(login("training.plans"), /authorize 400/);
+  await assert.rejects(login("training.plans training.read training.write"), /authorize 400/);
+  const reordered = await connect(
+    url,
+    async () => {
+      const code = random();
+      const local = db.client("workout-local");
+      await db.put("owner", code, local.id, Date.now() + 60000, { ...db.claims(local), scope });
+      return code;
+    },
+    { issuer, scope: "training.plans training.read" },
+  );
+  const rotated = await reordered.exchange({
+    grant_type: "refresh_token",
+    refresh_token: reordered.token.refresh_token,
+    scope: "training.plans training.read",
+  });
+  assert.equal((await reordered.rpc("tools/list", {}, rotated.access_token)).tools.length, 19);
   const client = await login(scope);
   await client.rpc("initialize", init);
   await client.rpc("notifications/initialized");
